@@ -12,6 +12,37 @@ export const productName = (p) => {
   return /chappal/i.test(n) ? n : `${n} Chappal`;
 };
 
+// A listing can offer more than one colour. Use all of them in its
+// stable name, even when the shopper changes the selected swatch.
+export const productLabel = (p) => {
+  const colors = [...new Set((p.colors || []).map((c) => titleCase(c.name)).filter(Boolean))];
+  const options = colors.length <= 2 ? colors.join(" or ") : colors.join(", ");
+  return options ? `${productName(p)} – ${options}` : productName(p);
+};
+
+export const enabledSizes = (p) =>
+  [...new Set(p?.sizes || [])]
+    .filter((size) => size && !p?.disabledSizes?.includes(size))
+    .sort((a, b) => String(a).localeCompare(String(b), "en", { numeric: true }));
+
+// Only report sizes that actually appear in the catalogue. The endpoints
+// of a sparse list are not an inventory range.
+export const sizeSummary = (p) => {
+  const labels = enabledSizes(p);
+  if (Number(p.stock) <= 0) return "Out of stock";
+  if (!labels.length) return "Check size availability with the store";
+  const numbers = labels.map((size) => /^PAK\s+(\d+)(?:\s*\/\s*EU\s+\d+)?$/i.exec(size)?.[1]);
+  return numbers.every(Boolean) ? `PAK ${numbers.join(", ")}` : labels.join(", ");
+};
+
+const priceLabel = (p) => `PKR ${Number(p.price).toLocaleString("en-US")}`;
+export const productTitle = (p) => `${productLabel(p)} | ${priceLabel(p)} | ${BUSINESS.name}`;
+export const productIntro = (p) => {
+  const sizes = sizeSummary(p);
+  const detail = sizes.startsWith("PAK ") ? `Sizes listed in the shop are ${sizes}` : sizes;
+  return `${productLabel(p)}. Handmade in ${BUSINESS.locality} from leather for ${priceLabel(p)} with free delivery across Pakistan. ${detail}.`;
+};
+
 export const productImages = (p) => {
   const imgs = (p.colors || []).flatMap((c) => c.images || []).filter(Boolean);
   return imgs.length ? [...new Set(imgs)] : [p.image].filter(Boolean);
@@ -109,17 +140,17 @@ export const productSchema = (p) => {
   const node = {
     "@type": "Product",
     "@id": `${url}#product`,
-    name: productName(p),
+    name: productLabel(p),
     url,
     image: productImages(p),
-    description: clean(p.description),
+    description: clean(`${productIntro(p)} ${p.description || ""}`),
     sku: p._id,
     category: "Apparel & Accessories > Shoes > Sandals",
     material: "Genuine leather",
     countryOfOrigin: "PK",
     brand: { "@type": "Brand", name: BUSINESS.name },
     color: (p.colors || []).map((c) => c.name).join(", ") || undefined,
-    size: (p.sizes || []).filter((s) => !(p.disabledSizes || []).includes(s)),
+    size: enabledSizes(p),
     offers: {
       "@type": "Offer",
       url,
@@ -159,7 +190,7 @@ export const itemListSchema = (products, name = "Charsadda Chappals") => ({
     "@type": "ListItem",
     position: i + 1,
     url: `${SITE_URL}/product/${p._id}`,
-    name: productName(p),
+    name: productLabel(p),
   })),
 });
 
@@ -175,7 +206,7 @@ export const guideSchema = (dateModified) => ({
   image: BUSINESS.image,
   inLanguage: "en-PK",
   datePublished: "2026-11-14",
-  dateModified: dateModified || "2026-11-14",
+  dateModified: dateModified || GUIDE.updated,
   speakable: { "@type": "SpeakableSpecification", cssSelector: ["#guide-intro", ".faq-answer"] },
 });
 

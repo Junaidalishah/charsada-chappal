@@ -74,6 +74,7 @@ export const FAQS = [
 
 // Long-form buying guide (rendered at /charsadda-chappal-guide).
 export const GUIDE = {
+  updated: "2026-12-18",
   path: "/charsadda-chappal-guide",
   title: "Charsadda Chappal Guide: Styles, Sizes, Prices & Care (2026)",
   description:
@@ -90,10 +91,11 @@ export const GUIDE = {
     },
     {
       h: "Which Charsadda chappal styles are there?",
+      p: ["Sizes vary by style. Open a product to see the current Pakistani sizes and their EU equivalents."],
       list: [
-        "Kaptaan chappal — the iconic style made popular by Imran Khan; suits both casual and formal wear. Black, PAK 6–13.",
-        "Zardari chappal — premium handmade traditional chappal in pure genuine leather, built for comfort and years of wear. Brown or black, PAK 6–13.",
-        "Gol T chappal — our most popular style: a traditional round-toe design with a T-strap for everyday comfort. Brown or black, PAK 6–13.",
+        "Kaptaan chappal — a black leather style to wear with shalwar kameez for everyday or formal occasions.",
+        "Zardari chappal — a handmade leather style offered in brown or black.",
+        "Gol T chappal — a round toe and T-strap distinguish this style. Look for brown and black options.",
       ],
     },
     {
@@ -147,7 +149,7 @@ export const PAGES = {
   "/shop": {
     title: "Shop Charsadda Chappals — Kaptaan, Zardari & Gol T | Charsadda Chappal",
     description:
-      "Shop handmade genuine-leather Charsadda chappals: Kaptaan, Zardari and Gol T styles from PKR 4,000, all sizes PAK 6–13. Free delivery across Pakistan.",
+      "Shop handmade genuine-leather Charsadda chappals: Kaptaan, Zardari and Gol T styles from PKR 4,000. Check sizes by style. Free delivery across Pakistan.",
   },
   "/collections": {
     title: "Charsadda Chappal Collections | Kaptaan, Zardari, Gol T",
