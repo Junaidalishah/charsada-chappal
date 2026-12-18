@@ -9,10 +9,11 @@ import Footer from "./Footer";
 
 import API_URL from "../config/api";
 import { useCart } from "../context/CartContext";
-import { createWhatsAppProductMessage } from "../utils/whatsapp";
-import { Phone } from "lucide-react";
 import Seo from "../seo/Seo";
-import { graph, productSchema, breadcrumbSchema, organizationSchema, productName } from "../seo/schema.js";
+import {
+  graph, productSchema, breadcrumbSchema, organizationSchema,
+  productName, productLabel, productTitle, productIntro, enabledSizes,
+} from "../seo/schema.js";
 import { getProductsSync, loadProducts } from "../hooks/useProducts";
 import { trackMeta } from "../analytics";
 import { cld, cldSrcSet } from "../utils/image";
@@ -32,12 +33,10 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(
     initial?.colors?.[0]?.images?.[0] || initial?.image || "",
   );
-  const [selectedSize, setSelectedSize] = useState(initial?.sizes?.[0] || "");
+  const [selectedSize, setSelectedSize] = useState(enabledSizes(initial)[0] || "");
   const [quantity, setQuantity] = useState(1);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [zoomStyle, setZoomStyle] = useState({});
-  const [isZooming, setIsZooming] = useState(false);
-  const phoneNumber = "923102991736";
   // Can Review
   const [canReview, setCanReview] = useState(false);
 
@@ -62,7 +61,7 @@ const ProductDetail = () => {
         } else {
           setSelectedImage(cached.image);
         }
-        if (cached.sizes?.length > 0) setSelectedSize(cached.sizes[0]);
+        setSelectedSize(enabledSizes(cached)[0] || "");
         setLoading(false);
       }
 
@@ -71,6 +70,7 @@ const ProductDetail = () => {
         const { data } = await axios.get(`${API_URL}/products/${id}`);
 
         setProduct(data);
+        setSelectedSize(enabledSizes(data)[0] || "");
 
         // Related products (shared, cached catalogue request)
         const allProducts = await loadProducts();
@@ -88,11 +88,6 @@ const ProductDetail = () => {
           setSelectedImage(data.colors[0].images[0]);
         } else {
           setSelectedImage(data.image);
-        }
-
-        // Default Size (First Available)
-        if (data.sizes?.length > 0) {
-          setSelectedSize(data.sizes[0]);
         }
 
         // Check Review Access
@@ -244,30 +239,14 @@ const ProductDetail = () => {
     setZoomStyle({
       transform: "scale(1)",
     });
-
-    setIsZooming(false);
-  };
-
-  const handleMouseEnter = () => {
-    setIsZooming(true);
-  };
-
-  const handleBuyOnWhatsApp = () => {
-    const message = createWhatsAppProductMessage(product);
-
-    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
-      message,
-    )}`;
-
-    window.open(url, "_blank");
   };
 
   return (
     <div className="min-h-screen bg-[#f8f6f1] text-[#061b0e]">
       <Seo
         path={`/product/${product._id}`}
-        title={`${productName(product)} – Handmade Leather | PKR ${Number(product.price).toLocaleString("en-US")} | Charsadda Chappal`}
-        description={`${productName(product)}: ${String(product.description || "").replace(/\s+/g, " ").slice(0, 110)} Free delivery across Pakistan.`}
+        title={productTitle(product)}
+        description={productIntro(product)}
         image={cld(product.colors?.[0]?.images?.[0] || product.image, 1200)}
         type="product"
         jsonLd={graph(
@@ -276,7 +255,7 @@ const ProductDetail = () => {
           breadcrumbSchema([
             ["Home", "/"],
             ["Shop", "/shop"],
-            [productName(product), `/product/${product._id}`],
+            [productLabel(product), `/product/${product._id}`],
           ]),
         )}
       />
@@ -290,7 +269,6 @@ const ProductDetail = () => {
             <div
               className="overflow-hidden rounded-3xl bg-white border border-black/10 cursor-zoom-in"
               onMouseMove={handleMouseMove}
-              onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
               <img
@@ -365,7 +343,7 @@ const ProductDetail = () => {
             </p>
 
             <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-              {productName(product)}
+              {productLabel(product)}
             </h1>
 
             <p className="mt-5 text-3xl font-semibold">PKR {Number(product.price).toLocaleString("en-US")}</p>
@@ -430,7 +408,7 @@ const ProductDetail = () => {
               </div>
 
               <div className="flex flex-wrap gap-3" role="group" aria-label="Size">
-                {product.sizes?.map((size) => (
+                {enabledSizes(product).map((size) => (
                   <button
                     key={size}
                     type="button"
@@ -455,7 +433,14 @@ const ProductDetail = () => {
               <h2 className="mb-4 text-lg font-semibold">
                 Product Description
               </h2>
-              <p className="leading-8 text-gray-600">{product.description}</p>
+              <p className="leading-8 text-gray-700">{productIntro(product)}</p>
+              <p className="mt-2 leading-8 text-gray-600">{product.description}</p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 underline underline-offset-4">
+                <Link to="/charsadda-chappal-guide#how-do-i-find-my-charsadda-chappal-size">
+                  Find your size
+                </Link>
+                <Link to="/returns-refunds">Returns and size exchanges</Link>
+              </div>
             </div>
 
             {/* DETAILS */}
@@ -517,22 +502,6 @@ const ProductDetail = () => {
                   Buy Now
                 </button>
               </div>
-
-              {/* Second Row: WhatsApp */}
-              {/* <button
-                onClick={handleBuyOnWhatsApp}
-                className="
-      w-full
-      bg-green-600 hover:bg-green-700
-      text-white font-semibold
-      py-4 rounded-2xl
-      flex items-center justify-center gap-2
-      transition
-    "
-              >
-                <Phone size={18} />
-                Buy Now on WhatsApp
-              </button> */}
             </div>
           </div>
         </div>
@@ -654,13 +623,13 @@ const ProductDetail = () => {
                       width="480"
                       height="480"
                       loading="lazy"
-                      alt={productName(item)}
+                      alt={productLabel(item)}
                       className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
 
                   <h3 className="mt-4 font-semibold text-[#061b0e] group-hover:text-[#775a19] transition">
-                    {productName(item)}
+                    {productLabel(item)}
                   </h3>
 
                   <p className="mt-1 font-bold">PKR {item.price}</p>

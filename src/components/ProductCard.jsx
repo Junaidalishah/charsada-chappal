@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { cld, cldSrcSet } from "../utils/image";
-import { productName } from "../seo/schema.js";
+import { productLabel } from "../seo/schema.js";
 
 const ProductCard = ({ product, priority = false }) => {
-  const name = productName(product);
+  const name = productLabel(product);
 
   return (
     <Link

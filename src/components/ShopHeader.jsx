@@ -8,8 +8,8 @@ function ShopHeader() {
           </h1>
           <p className="text-on-surface-variant max-w-xl mt-4 font-light leading-relaxed">
             Handmade in Charsadda, Khyber Pakhtunkhwa from genuine leather —
-            Kaptaan, Zardari and Gol T chappals in sizes PAK 6–13, with free
-            delivery across Pakistan.
+            Kaptaan, Zardari and Gol T chappals with free delivery across
+            Pakistan. Open a style to see its available sizes.
           </p>
         </div>
       </div>
