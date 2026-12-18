@@ -27,7 +27,7 @@ const { render } = await import(pathToFileURL(join(root, "dist-ssr", "entry-serv
 const { SITE_URL, BUSINESS, FAQS, GUIDE } = await import(
   pathToFileURL(join(root, "src", "seo", "site.js")).href
 );
-const { productName } = await import(pathToFileURL(join(root, "src", "seo", "schema.js")).href);
+const { productLabel, sizeSummary } = await import(pathToFileURL(join(root, "src", "seo", "schema.js")).href);
 const products = JSON.parse(readFileSync(join(root, "src", "Data", "productsSnapshot.json"), "utf8"));
 
 const template = readFileSync(join(dist, "index.html"), "utf8");
@@ -154,17 +154,13 @@ ${urls
 writeFileSync(join(dist, "sitemap.xml"), sitemap);
 
 // ---------- llms.txt (https://llmstxt.org) ----------
-const sizeRange = (p) => {
-  const n = (p.sizes || []).map((s) => Number((s.match(/PAK\s*(\d+)/i) || [])[1])).filter(Boolean);
-  return n.length ? `PAK ${Math.min(...n)}–${Math.max(...n)}` : "on request";
-};
 const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, "")}…`);
 const plain = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const productLines = products
   .map(
     (p) =>
-      `- [${productName(p)}](${SITE_URL}/product/${p._id}): PKR ${Number(p.price).toLocaleString("en-US")}, ` +
-      `${(p.colors || []).map((c) => c.name).join("/") || "leather"}, sizes ${sizeRange(p)}. ${clip(plain(p.description), 140)}`,
+      `- [${productLabel(p)}](${SITE_URL}/product/${p._id}): PKR ${Number(p.price).toLocaleString("en-US")}, ` +
+      `${sizeSummary(p)}. ${clip(plain(p.description), 140)}`,
   )
   .join("\n");
 
@@ -236,13 +232,13 @@ ${FAQS.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 ${products
   .map(
-    (p) => `### ${productName(p)}
+    (p) => `### ${productLabel(p)}
 
 - URL: ${SITE_URL}/product/${p._id}
 - Price: PKR ${Number(p.price).toLocaleString("en-US")}
 - Availability: ${p.stock > 0 ? "In stock" : "Out of stock"}
 - Colours: ${(p.colors || []).map((c) => c.name).join(", ")}
-- Sizes: ${(p.sizes || []).join(", ")}
+- Sizes: ${sizeSummary(p)}
 - Material: genuine leather, handmade in ${BUSINESS.locality}, Pakistan
 
 ${plain(p.description)}`,
