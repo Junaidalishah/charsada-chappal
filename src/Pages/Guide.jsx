@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import useProducts from "../hooks/useProducts";
 import Footer from "../components/Footer";
 import FaqSection from "../components/FaqSection";
 import Seo from "../seo/Seo";
@@ -7,6 +9,8 @@ import { GUIDE, FAQS } from "../seo/site.js";
 import {
   graph,
   guideSchema,
+  productLabel,
+  sizeSummary,
   faqSchema,
   breadcrumbSchema,
   organizationSchema,
@@ -16,6 +20,18 @@ const slug = (s) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 function Guide() {
+  const products = useProducts();
+  const { hash } = useLocation();
+
+  // This route is lazy-loaded, so resolve anchors once the guide has mounted.
+  useEffect(() => {
+    if (!hash) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+
   return (
     <div className="bg-[#f8f6f1] text-[#061b0e]">
       <Seo
@@ -46,7 +62,7 @@ function Guide() {
           </h1>
           <p className="mt-3 text-sm text-[#5f5a52]">
             By the Charsadda Chappal team, Charsadda, Khyber Pakhtunkhwa · Updated
-            <time dateTime="2026-11-14"> 14 November 2026</time>
+            <time dateTime={GUIDE.updated}> 18 December 2026</time>
           </p>
 
           <p id="guide-intro" className="mt-8 text-lg leading-8">
@@ -110,6 +126,16 @@ function Guide() {
             <p className="mt-2 text-white/90">
               Every chappal is handmade in Charsadda from genuine leather and delivered free across Pakistan.
             </p>
+            <ul className="mt-5 space-y-3">
+              {products.map((p) => (
+                <li key={p._id}>
+                  <Link to={`/product/${p._id}`} className="underline underline-offset-4">
+                    {productLabel(p)}
+                  </Link>
+                  <span className="block text-sm text-white/80">{sizeSummary(p)}</span>
+                </li>
+              ))}
+            </ul>
             <Link
               to="/shop"
               className="mt-6 inline-block rounded-2xl bg-white px-8 py-4 text-sm font-semibold uppercase tracking-[0.2em] text-[#061b0e]"
