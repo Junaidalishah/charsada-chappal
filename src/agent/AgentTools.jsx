@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { getProductsSync, loadProducts } from "../hooks/useProducts";
-import { productName } from "../seo/schema.js";
+import { productLabel, enabledSizes } from "../seo/schema.js";
 import { BUSINESS, FAQS, SITE_URL } from "../seo/site.js";
 
 // WebMCP (https://developer.chrome.com/docs/ai/webmcp): exposes the store's core
@@ -15,12 +15,12 @@ const text = (value) => ({
 
 const summarize = (p) => ({
   productId: p._id,
-  name: productName(p),
+  name: productLabel(p),
   category: p.category,
   pricePKR: Number(p.price),
   inStock: p.stock > 0,
   colors: (p.colors || []).map((c) => c.name),
-  sizes: (p.sizes || []).filter((s) => !(p.disabledSizes || []).includes(s)),
+  sizes: p.stock > 0 ? enabledSizes(p) : [],
   url: `${SITE_URL}/product/${p._id}`,
 });
 
@@ -112,7 +112,7 @@ export default function AgentTools() {
         async execute({ productId, size, color, quantity = 1 }) {
           const p = await findProduct(productId);
           if (!p) return text(`No product found with id ${productId}.`);
-          if (!(p.stock > 0)) return text(`${productName(p)} is out of stock.`);
+          if (!(p.stock > 0)) return text(`${productLabel(p)} is out of stock.`);
           const sizes = summarize(p).sizes;
           if (!sizes.includes(size)) return text(`Size "${size}" is not available. Choose one of: ${sizes.join(", ")}.`);
           const colour =
@@ -131,7 +131,7 @@ export default function AgentTools() {
             size,
           });
           window.dispatchEvent(new Event("openCart"));
-          return text(`Added ${quantity} × ${productName(p)} (${colour?.name || "default"}, ${size}) to the cart.`);
+          return text(`Added ${quantity} × ${productLabel(p)} (${colour?.name || "default"}, ${size}) to the cart.`);
         },
       },
       {
